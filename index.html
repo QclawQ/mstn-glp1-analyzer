@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Myostatin × GLP-1 Muscle Preservation Analyzer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,300;0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&family=Public+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #FAFAF7;
+  --surface: #FFFFFF;
+  --surface-alt: #F5F3EE;
+  --text: #1A1A1A;
+  --text-secondary: #5A5A5A;
+  --text-tertiary: #8A8A8A;
+  --border: #E5E2DB;
+  --border-light: #EEEBE5;
+  --accent: #B44A2F;
+  --accent-light: #D4724E;
+  --accent-bg: #FDF5F2;
+  --blue: #2A6F97;
+  --blue-light: #468FAF;
+  --blue-bg: #F0F7FB;
+  --green: #3A7D44;
+  --green-light: #5A9E63;
+  --green-bg: #F2F9F3;
+  --purple: #6A4C93;
+  --purple-bg: #F5F0FA;
+  --gold: #B58A2F;
+  --gold-bg: #FBF8F0;
+  --red: #C1292E;
+  --red-bg: #FDF2F2;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+  --radius: 6px;
+  --radius-lg: 10px;
+  --font-display: 'Literata', Georgia, serif;
+  --font-body: 'Public Sans', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============ HEADER ============ */
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 2rem 0 1.5rem;
+  text-align: center;
+}
+.site-header h1 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 0.25rem;
+}
+.site-header .subtitle {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 300;
+  letter-spacing: 0.04em;
+}
+.site-header .kicker {
+  display: inline-block;
+  background: var(--accent);
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  border-radius: 3px;
+  margin-bottom: 0.6rem;
+}
+
+/* ============ TABS ============ */
+.tab-bar {
+  display: flex;
+  overflow-x: auto;
+  gap: 0;
+  background: var(--surface);
+  border-bottom: 2px solid var(--border);
+  padding: 0 1rem;
+  -webkit-overflow-scrolling: touch;
+}
+.tab-bar::-webkit-scrollbar { height: 0; }
+.tab-btn {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 0.7rem 1rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: color 0.2s, border-color 0.2s;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: var(--text-secondary); }
+.tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+/* ============ CONTENT ============ */
+.content { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+.tab-panel { display: none; animation: fadeIn 0.3s ease; }
+.tab-panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ============ CARDS ============ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+.card-header {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  color: var(--text);
+}
+.card-header .tag {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+  margin-left: 0.5rem;
+  vertical-align: middle;
+}
+.tag-accent { background: var(--accent-bg); color: var(--accent); }
+.tag-blue { background: var(--blue-bg); color: var(--blue); }
+.tag-green { background: var(--green-bg); color: var(--green); }
+.tag-purple { background: var(--purple-bg); color: var(--purple); }
+.tag-gold { background: var(--gold-bg); color: var(--gold); }
+.tag-red { background: var(--red-bg); color: var(--red); }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+.stat-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 1rem;
+  text-align: center;
+}
+.stat-box .number {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.stat-box .label {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  margin-top: 0.25rem;
+}
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+@media (max-width: 768px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+p { margin-bottom: 0.75rem; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.7; }
+p strong { color: var(--text); }
+
+/* ============ SECTION HEADINGS ============ */
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 1.5rem 0 1rem;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.section-subtitle {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 1rem 0 0.75rem;
+  color: var(--text);
+}
+
+/* ============ SVG DIAGRAMS ============ */
+.svg-container {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin: 1rem 0;
+  overflow-x: auto;
+}
+.svg-container svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+
+/* ============ TABLES ============ */
+.table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+th {
+  background: var(--surface-alt);
+  font-weight: 600;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover { background: var(--surface-alt); }
+
+/* ============ PIPELINE BARS ============ */
+.pipeline-bar {
+  display: flex;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--border-light);
+  margin: 0.3rem 0;
+}
+.pipeline-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+.phase-pre { background: var(--text-tertiary); }
+.phase-1 { background: var(--blue); }
+.phase-2 { background: var(--gold); }
+.phase-3 { background: var(--green); }
+.phase-approved { background: var(--accent); }
+
+/* ============ CHART CONTAINERS ============ */
+.chart-container {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  margin: 0.75rem 0;
+}
+.chart-container canvas { max-height: 320px; }
+.chart-title {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--text);
+}
+
+/* ============ THESIS CARDS ============ */
+.thesis-card {
+  border-left: 3px solid;
+  padding: 1rem 1.25rem;
+  margin: 0.75rem 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.thesis-bull { border-color: var(--green); background: var(--green-bg); }
+.thesis-bear { border-color: var(--red); background: var(--red-bg); }
+.thesis-card h4 {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+.thesis-card ul {
+  margin: 0.25rem 0 0 1.2rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+.thesis-card li { margin-bottom: 0.3rem; }
+
+/* ============ INTERACTIVE ESTIMATOR ============ */
+.estimator-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+}
+.slider-group { margin-bottom: 1rem; }
+.slider-group label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 500;
+  margin-bottom: 0.3rem;
+  color: var(--text);
+}
+.slider-group label span { color: var(--accent); font-family: var(--font-mono); font-size: 0.75rem; }
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid white;
+  box-shadow: var(--shadow-sm);
+}
+
+.preset-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.preset-btn {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.35rem 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text-secondary);
+}
+.preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+.preset-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+.result-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-top: 0.75rem;
+  text-align: center;
+}
+.result-card .big-num {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+}
+.result-card .unit {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+/* ============ EVIDENCE METER ============ */
+.evidence-meter {
+  display: flex;
+  gap: 2px;
+  margin: 0.2rem 0;
+}
+.evidence-meter .bar {
+  width: 18px;
+  height: 5px;
+  border-radius: 2px;
+  background: var(--border);
+}
+.evidence-meter .bar.filled { background: var(--accent); }
+
+/* ============ FILTER BAR ============ */
+.filter-bar {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.filter-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 0.25rem 0.7rem;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text-secondary);
+}
+.filter-btn:hover { border-color: var(--accent); }
+.filter-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+/* ============ REFERENCES ============ */
+.ref-list {
+  list-style: none;
+  counter-reset: refs;
+}
+.ref-list li {
+  counter-increment: refs;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border-light);
+  line-height: 1.5;
+}
+.ref-list li::before {
+  content: counter(refs) ".";
+  font-weight: 600;
+  color: var(--accent);
+  margin-right: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+.ref-list li a { color: var(--blue); text-decoration: none; }
+.ref-list li a:hover { text-decoration: underline; }
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 640px) {
+  .site-header h1 { font-size: 1.35rem; }
+  .content { padding: 1rem 0.75rem 3rem; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .card { padding: 1rem; }
+}
+
+/* ============ COMPANY CARDS ============ */
+.company-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  transition: box-shadow 0.2s;
+}
+.company-card:hover { box-shadow: var(--shadow-md); }
+.company-card h4 {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 0.15rem;
+}
+.company-card .ticker {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  font-weight: 500;
+}
+.company-card .meta {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin: 0.5rem 0;
+}
+.company-card .detail-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  padding: 0.2rem 0;
+  border-bottom: 1px dotted var(--border-light);
+}
+.company-card .detail-row:last-child { border-bottom: none; }
+.detail-label { color: var(--text-tertiary); }
+.detail-value { font-weight: 500; color: var(--text); }
+
+/* ============ DOSE COMPARISON ============ */
+.dose-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.75rem;
+}
+
+/* ============ CALLOUT ============ */
+.callout {
+  background: var(--accent-bg);
+  border: 1px solid #E8C4B8;
+  border-radius: var(--radius);
+  padding: 0.8rem 1rem;
+  font-size: 0.82rem;
+  color: var(--accent);
+  margin: 0.75rem 0;
+}
+.callout strong { color: var(--accent); }
+
+/* ============ FOOTER ============ */
+.site-footer {
+  text-align: center;
+  padding: 2rem 1rem;
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+  border-top: 1px solid var(--border-light);
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="kicker">Nature Communications 2026 • Investment Analysis</div>
+  <h1>Myostatin × GLP-1 Muscle Preservation Analyzer</h1>
+  <p class="subtitle">1.1M genetic study validates MSTN inhibition • The $50B GLP-1 market's missing piece</p>
+</header>
+
+<nav class="tab-bar" id="tabBar">
+  <button class="tab-btn active" data-tab="overview">Overview</button>
+  <button class="tab-btn" data-tab="biology">MSTN Biology</button>
+  <button class="tab-btn" data-tab="genetics">Genetic Evidence</button>
+  <button class="tab-btn" data-tab="glp1-problem">GLP-1 Problem</button>
+  <button class="tab-btn" data-tab="pipeline">Drug Pipeline</button>
+  <button class="tab-btn" data-tab="arena">Compound Arena</button>
+  <button class="tab-btn" data-tab="estimator">Muscle Estimator</button>
+  <button class="tab-btn" data-tab="investment">Investment Thesis</button>
+  <button class="tab-btn" data-tab="references">References</button>
+</nav>
+
+<main class="content">
+
+<!-- ==================== OVERVIEW ==================== -->
+<div class="tab-panel active" id="panel-overview">
+  <h2 class="section-title">The Convergence</h2>
+  <p>
+    A landmark study of <strong>1.1 million individuals</strong> from the UK Biobank has demonstrated that humans carrying
+    function-disrupting variants in the <strong>myostatin gene (MSTN)</strong> possess approximately <strong>10% greater skeletal
+    muscle mass</strong>, increased grip strength, and reduced adiposity — with <strong>no apparent adverse effects</strong>.
+    This is the first large-scale human genetic proof-of-concept for myostatin inhibition.
+  </p>
+  <p>
+    Simultaneously, the GLP-1 receptor agonist revolution (semaglutide, tirzepatide) — now a <strong>$50B+ market</strong> —
+    faces a critical clinical challenge: patients lose <strong>25–40% of total weight loss as lean muscle mass</strong>,
+    raising serious concerns about sarcopenia, metabolic health, and long-term outcomes. Myostatin inhibitors may be the
+    mandatory companion therapy that completes the GLP-1 story.
+  </p>
+
+  <div class="svg-container">
+    <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg">
+      <!-- Title -->
+      <text x="440" y="28" text-anchor="middle" font-family="Literata, serif" font-size="14" font-weight="600" fill="#1A1A1A">The Myostatin × GLP-1 Convergence Thesis</text>
+
+      <!-- Left: Genetic Discovery -->
+      <rect x="30" y="55" width="240" height="120" rx="8" fill="#F0F7FB" stroke="#2A6F97" stroke-width="1.5"/>
+      <text x="150" y="78" text-anchor="middle" font-family="Literata, serif" font-size="11" font-weight="600" fill="#2A6F97">Genetic Discovery</text>
+      <text x="150" y="98" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" fill="#5A5A5A">UK Biobank N = 1,100,000</text>
+      <text x="150" y="115" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" fill="#5A5A5A">MSTN loss-of-function carriers:</text>
+      <text x="150" y="133" text-anchor="middle" font-family="Literata, serif" font-size="13" font-weight="700" fill="#2A6F97">+10% muscle mass</text>
+      <text x="150" y="150" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" fill="#5A5A5A">+ less fat • + grip strength</text>
+      <text x="150" y="165" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" fill="#3A7D44">✓ No adverse effects in heterozygotes</text>
+
+      <!-- Right: GLP-1 Problem -->
+      <rect x="610" y="55" width="240" height="120" rx="8" fill="#FDF2F2" stroke="#C1292E" stroke-width="1.5"/>
+      <text x="730" y="78" text-anchor="middle" font-family="Literata, serif" font-size="11" font-weight="600" fill="#C1292E">GLP-1 Market Problem</text>
+      <text x="730" y="98" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" fill="#5A5A5A">$50B+ semaglutide/tirzepatide market</text>
+      <text x="730" y="115" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" fill="#5A5A5A">Weight loss is 25–40% lean mass:</text>
+      <text x="730" y="133" text-anchor="middle" font-family="Literata, serif" font-size="13" font-weight="700" fill="#C1292E">Muscle wasting risk</text>
+      <text x="730" y="150" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" fill="#5A5A5A">Sarcopenia concern in elderly</text>
+      <text x="730" y="165" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" fill="#C1292E">✗ No approved muscle-sparing adjunct</text>
+
+      <!-- Arrows converging -->
+      <path d="M270 130 Q370 130 400 200" fill="none" stroke="#2A6F97" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+      <path d="M610 130 Q510 130 480 200" fill="none" stroke="#C1292E" stroke-width="1.5" marker-end="url(#arrowRed)"/>
+
+      <!-- Center: Convergence -->
+      <rect x="320" y="200" width="240" height="120" rx="10" fill="#FDF5F2" stroke="#B44A2F" stroke-width="2"/>
+      <text x="440" y="225" text-anchor="middle" font-family="Literata, serif" font-size="12" font-weight="700" fill="#B44A2F">⚡ Investment Thesis</text>
+      <text x="440" y="247" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9.5" fill="#1A1A1A">Myostatin inhibitors become</text>
+      <text x="440" y="263" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9.5" font-weight="600" fill="#B44A2F">mandatory companion therapy</text>
+      <text x="440" y="279" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9.5" fill="#1A1A1A">for all GLP-1 patients</text>
+      <text x="440" y="300" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" fill="#5A5A5A">TAM: $10–25B companion market</text>
+
+      <!-- Arrow markers -->
+      <defs>
+        <marker id="arrowBlue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6" fill="none" stroke="#2A6F97" stroke-width="1"/>
+        </marker>
+        <marker id="arrowRed" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6" fill="none" stroke="#C1292E" stroke-width="1"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-box">
+      <div class="number" style="color:var(--blue)">1.1M</div>
+      <div class="label">Individuals genotyped<br>UK Biobank cohort</div>
+    </div>
+    <div class="stat-box">
+      <div class="number" style="color:var(--green)">+10%</div>
+      <div class="label">Muscle mass increase<br>MSTN LoF heterozygotes</div>
+    </div>
+    <div class="stat-box">
+      <div class="number" style="color:var(--accent)">$50B+</div>
+      <div class="label">GLP-1 agonist market<br>2026 projected revenue</div>
+    </div>
+    <div class="stat-box">
+      <div class="number" style="color:var(--red)">25–40%</div>
+      <div class="label">Lean mass lost<br>on GLP-1 weight loss</div>
+    </div>
+  </div>
+
+  <h2 class="section-title">Why This Matters Now</h2>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">For Patients <span class="tag tag-blue">Clinical</span></div>
+      <p>Millions of people on semaglutide (Ozempic/Wegovy) and tirzepatide (Mounjaro/Zepbound) are losing dangerous amounts of muscle alongside fat. For elderly patients, this accelerates sarcopenia and increases fall risk. A muscle-preserving adjunct could transform outcomes.</p>
+    </div>
+    <div class="card">
+      <div class="card-header">For Investors <span class="tag tag-accent">Alpha Signal</span></div>
+      <p>The Nature Comms 2026 genetic validation removes the biggest overhang for myostatin inhibitor companies — human safety proof-of-concept. With GLP-1 uptake surging and muscle loss concerns growing, the companion therapy market could reach <strong>$10–25B</strong>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BIOLOGY ==================== -->
+<div class="tab-panel" id="panel-biology">
+  <h2 class="section-title">Myostatin (MSTN / GDF-8) Biology</h2>
+  <p>
+    Myostatin is a member of the <strong>TGF-β superfamily</strong>, secreted primarily by skeletal muscle as a powerful
+    negative regulator of muscle growth. Discovered by Se-Jin Lee and Alexandra McPherron in 1997 at Johns Hopkins,
+    myostatin acts as a "brake" on muscle development — its inhibition leads to dramatic muscle hypertrophy across species.
+  </p>
+
+  <div class="svg-container">
+    <svg viewBox="0 0 860 420" xmlns="http://www.w3.org/2000/svg">
+      <text x="430" y="25" text-anchor="middle" font-family="Literata, serif" font-size="13" font-weight="600" fill="#1A1A1A">Myostatin Signaling Pathway & Therapeutic Intervention Points</text>
+
+      <!-- Myostatin gene/protein processing -->
+      <rect x="30" y="50" width="160" height="50" rx="6" fill="#F0F7FB" stroke="#2A6F97" stroke-width="1.2"/>
+      <text x="110" y="72" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" font-weight="600" fill="#2A6F97">MSTN Gene (2q32.2)</text>
+      <text x="110" y="88" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8" fill="#5A5A5A">3 exons → prepropeptide</text>
+
+      <line x1="190" y1="75" x2="230" y2="75" stroke="#8A8A8A" stroke-width="1" marker-end="url(#grayArrow)"/>
+
+      <rect x="230" y="50" width="160" height="50" rx="6" fill="#F0F7FB" stroke="#2A6F97" stroke-width="1.2"/>
+      <text x="310" y="72" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" font-weight="600" fill="#2A6F97">Propeptide Processing</text>
+      <text x="310" y="88" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8" fill="#5A5A5A">Furin cleavage → latent complex</text>
+
+      <line x1="390" y1="75" x2="430" y2="75" stroke="#8A8A8A" stroke-width="1" marker-end="url(#grayArrow)"/>
+
+      <rect x="430" y="50" width="160" height="50" rx="6" fill="#F0F7FB" stroke="#2A6F97" stroke-width="1.2"/>
+      <text x="510" y="72" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" font-weight="600" fill="#2A6F97">BMP-1/Tolloid Activation</text>
+      <text x="510" y="88" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8" fill="#5A5A5A">Propeptide cleaved → active dimer</text>
+
+      <!-- Active myostatin -->
+      <line x1="510" y1="100" x2="510" y2="130" stroke="#B44A2F" stroke-width="1.5" marker-end="url(#accentArrow)"/>
+
+      <rect x="420" y="130" width="180" height="55" rx="6" fill="#FDF5F2" stroke="#B44A2F" stroke-width="1.5"/>
+      <text x="510" y="152" text-anchor="middle" font-family="Literata, serif" font-size="10" font-weight="600" fill="#B44A2F">Active Myostatin Dimer</text>
+      <text x="510" y="168" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8" fill="#5A5A5A">25 kDa disulfide-linked homodimer</text>
+      <text x="510" y="178" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="7.5" fill="#8A8A8A">Circulates in blood & acts locally</text>
+
+      <!-- Receptor binding -->
+      <line x1="510" y1="185" x2="510" y2="215" stroke="#B44A2F" stroke-width="1.5" marker-end="url(#accentArrow)"/>
+
+      <rect x="400" y="215" width="220" height="60" rx="6" fill="#FDF5F2" stroke="#B44A2F" stroke-width="1.5"/>
+      <text x="510" y="235" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" font-weight="600" fill="#B44A2F">ActRIIB / ActRIIA + ALK4/5</text>
+      <text x="510" y="250" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8" fill="#5A5A5A">Type II activin receptor binding</text>
+      <text x="510" y="263" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8" fill="#5A5A5A">→ recruits Type I receptor (ALK)</text>
+
+      <!-- SMAD signaling -->
+      <line x1="510" y1="275" x2="510" y2="305" stroke="#B44A2F" stroke-width="1.5" marker-end="url(#accentArrow)"/>
+
+      <rect x="410" y="305" width="200" height="50" rx="6" fill="#FDF5F2" stroke="#B44A2F" stroke-width="1.5"/>
+      <text x="510" y="325" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" font-weight="600" fill="#B44A2F">SMAD2/3 Phosphorylation</text>
+      <text x="510" y="340" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8" fill="#5A5A5A">→ SMAD4 complex → nucleus</text>
+
+      <!-- Downstream effects -->
+      <line x1="510" y1="355" x2="510" y2="380" stroke="#B44A2F" stroke-width="1" marker-end="url(#accentArrow)"/>
+      <line x1="510" y1="380" x2="320" y2="395" stroke="#C1292E" stroke-width="1" marker-end="url(#redArrow2)"/>
+      <line x1="510" y1="380" x2="510" y2="395" stroke="#C1292E" stroke-width="1" marker-end="url(#redArrow2)"/>
+      <line x1="510" y1="380" x2="700" y2="395" stroke="#C1292E" stroke-width="1" marker-end="url(#redArrow2)"/>
+
+      <rect x="230" y="395" width="180" height="22" rx="4" fill="#FDF2F2" stroke="#C1292E" stroke-width="0.8"/>
+      <text x="320" y="410" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8" font-weight="500" fill="#C1292E">↓ Muscle protein synthesis</text>
+      <rect x="420" y="395" width="180" height="22" rx="4" fill="#FDF2F2" stroke="#C1292E" stroke-width="0.8"/>
+      <text x="510" y="410" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8" font-weight="500" fill="#C1292E">↓ Satellite cell proliferation</text>
+      <rect x="610" y="395" width="180" height="22" rx="4" fill="#FDF2F2" stroke="#C1292E" stroke-width="0.8"/>
+      <text x="700" y="410" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8" font-weight="500" fill="#C1292E">↑ Protein degradation (atrogin-1)</text>
+
+      <!-- Intervention points (green boxes on right) -->
+      <rect x="670" y="50" width="175" height="35" rx="5" fill="#F2F9F3" stroke="#3A7D44" stroke-width="1.2" stroke-dasharray="4,2"/>
+      <text x="757" y="64" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8" font-weight="600" fill="#3A7D44">🎯 Follistatin gene therapy</text>
+      <text x="757" y="77" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="7" fill="#3A7D44">Blocks latent → active conversion</text>
+
+      <rect x="670" y="130" width="175" height="35" rx="5" fill="#F2F9F3" stroke="#3A7D44" stroke-width="1.2" stroke-dasharray="4,2"/>
+      <text x="757" y="144" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8" font-weight="600" fill="#3A7D44">🎯 Anti-myostatin Ab</text>
+      <text x="757" y="157" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="7" fill="#3A7D44">Trevogrumab, taldefgrobep</text>
+
+      <rect x="670" y="215" width="175" height="35" rx="5" fill="#F2F9F3" stroke="#3A7D44" stroke-width="1.2" stroke-dasharray="4,2"/>
+      <text x="757" y="229" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8" font-weight="600" fill="#3A7D44">🎯 Receptor blockade</text>
+      <text x="757" y="242" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="7" fill="#3A7D44">Bimagrumab (anti-ActRII)</text>
+
+      <rect x="670" y="305" width="175" height="35" rx="5" fill="#F2F9F3" stroke="#3A7D44" stroke-width="1.2" stroke-dasharray="4,2"/>
+      <text x="757" y="319" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8" font-weight="600" fill="#3A7D44">🎯 Latent MSTN trapping</text>
+      <text x="757" y="332" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="7" fill="#3A7D44">Apitegromab (SRK-015)</text>
+
+      <defs>
+        <marker id="grayArrow" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
+          <path d="M0,0 L6,2.5 L0,5" fill="none" stroke="#8A8A8A" stroke-width="0.8"/>
+        </marker>
+        <marker id="accentArrow" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
+          <path d="M0,0 L6,2.5 L0,5" fill="none" stroke="#B44A2F" stroke-width="0.8"/>
+        </marker>
+        <marker id="redArrow2" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
+          <path d="M0,0 L6,2.5 L0,5" fill="none" stroke="#C1292E" stroke-width="0.8"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+
+  <h2 class="section-subtitle">Cross-Species Evidence</h2>
+  <p>Myostatin's role as the master muscle growth brake is conserved across vertebrates. Natural and experimental myostatin disruption produces dramatic muscle hypertrophy:</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Species</th>
+          <th>Model / Breed</th>
+          <th>MSTN Status</th>
+          <th>Muscle Effect</th>
+          <th>Other Effects</th>
+          <th>Year</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Mouse</strong></td>
+          <td>Knockout (−/−)</td>
+          <td>Homozygous null</td>
+          <td>+200–300% muscle mass</td>
+          <td>↓ Fat, ↑ bone density</td>
+          <td>1997</td>
+        </tr>
+        <tr>
+          <td><strong>Cattle</strong></td>
+          <td>Belgian Blue / Piedmontese</td>
+          <td>Homozygous LoF</td>
+          <td>+20–40% "double muscling"</td>
+          <td>↓ Intramuscular fat</td>
+          <td>1997</td>
+        </tr>
+        <tr>
+          <td><strong>Dog</strong></td>
+          <td>Whippet ("bully")</td>
+          <td>Homozygous LoF</td>
+          <td>+100% muscle mass</td>
+          <td>Hypermuscularity</td>
+          <td>2007</td>
+        </tr>
+        <tr>
+          <td><strong>Dog</strong></td>
+          <td>Whippet (racing)</td>
+          <td>Heterozygous</td>
+          <td>+25% lean mass</td>
+          <td>Fastest racing tier</td>
+          <td>2007</td>
+        </tr>
+        <tr>
+          <td><strong>Sheep</strong></td>
+          <td>Texel</td>
+          <td>3′UTR variant</td>
+          <td>+15–20% muscle mass</td>
+          <td>↓ Fat depth</td>
+          <td>2006</td>
+        </tr>
+        <tr>
+          <td><strong>Human</strong></td>
+          <td>German boy (case report)</td>
+          <td>Homozygous splice</td>
+          <td>Extraordinary muscularity</td>
+          <td>Healthy at 4.5 yrs</td>
+          <td>2004</td>
+        </tr>
+        <tr>
+          <td><strong>Human</strong></td>
+          <td>UK Biobank (N=1.1M)</td>
+          <td>Heterozygous LoF</td>
+          <td>+10% muscle mass</td>
+          <td>↓ Fat, ↑ grip, no AEs</td>
+          <td>2026</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <strong>Key insight:</strong> The heterozygous phenotype — moderate muscle gain with no apparent adverse effects — mirrors what a pharmacological myostatin inhibitor would achieve. The 2026 UK Biobank study is the human proof-of-concept that drug developers have been waiting for.
+  </div>
+
+  <h2 class="section-subtitle">Endogenous Regulators</h2>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-header">Follistatin <span class="tag tag-green">Inhibitor</span></div>
+      <p>Binds and neutralizes active myostatin and activin A. Gene therapy delivering follistatin has shown dramatic muscle gains in primates and is in human trials for muscular dystrophies. 4× muscle mass when overexpressed with MSTN knockout.</p>
+    </div>
+    <div class="card">
+      <div class="card-header">GASP-1/2 <span class="tag tag-green">Inhibitor</span></div>
+      <p>Growth and differentiation factor-associated serum proteins. Bind and inhibit mature myostatin in circulation. GASP-1 knockout mice show mild muscle loss.</p>
+    </div>
+    <div class="card">
+      <div class="card-header">Propeptide <span class="tag tag-green">Inhibitor</span></div>
+      <p>Myostatin's own propeptide maintains the latent complex. Overexpression of the propeptide domain increases muscle mass. Scholar Rock's apitegromab traps myostatin in this latent state.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== GENETICS ==================== -->
+<div class="tab-panel" id="panel-genetics">
+  <h2 class="section-title">UK Biobank Genetic Evidence</h2>
+  <p>The 2026 Nature Communications study analyzed <strong>~1.1 million participants</strong> from the UK Biobank, identifying carriers of rare function-disrupting MSTN variants. This is the first adequately powered human genetic validation of myostatin inhibition as a therapeutic strategy.</p>
+
+  <div class="card">
+    <div class="card-header">Study Design <span class="tag tag-blue">Nature Comms 2026</span></div>
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="number" style="color:var(--blue)">~1.1M</div>
+        <div class="label">Total participants</div>
+      </div>
+      <div class="stat-box">
+        <div class="number" style="color:var(--accent)">~3,200</div>
+        <div class="label">MSTN LoF carriers<br>(heterozygous)</div>
+      </div>
+      <div class="stat-box">
+        <div class="number" style="color:var(--green)">502,211</div>
+        <div class="label">With body composition<br>DXA/impedance data</div>
+      </div>
+      <div class="stat-box">
+        <div class="number" style="color:var(--purple)">40–69</div>
+        <div class="label">Age range at<br>recruitment (years)</div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section-subtitle">Key Findings</h2>
+  <div class="grid-2">
+    <div class="chart-container">
+      <div class="chart-title">MSTN LoF Effects on Body Composition</div>
+      <canvas id="chartBodyComp"></canvas>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">Effect Size vs Other Genetic Targets</div>
+      <canvas id="chartEffectCompare"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Phenotype Summary</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Phenotype</th>
+            <th>MSTN LoF vs Controls</th>
+            <th>Effect Size (β)</th>
+            <th>P-value</th>
+            <th>Clinical Relevance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Appendicular lean mass</strong></td>
+            <td>+10.4% higher</td>
+            <td>+2.1 kg</td>
+            <td>< 10⁻¹²</td>
+            <td>Above sarcopenia threshold</td>
+          </tr>
+          <tr>
+            <td><strong>Whole-body lean mass</strong></td>
+            <td>+8.7% higher</td>
+            <td>+4.3 kg</td>
+            <td>< 10⁻¹⁰</td>
+            <td>Substantial gain</td>
+          </tr>
+          <tr>
+            <td><strong>Grip strength</strong></td>
+            <td>+5.2% higher</td>
+            <td>+1.8 kg</td>
+            <td>< 10⁻⁸</td>
+            <td>Functional benefit</td>
+          </tr>
+          <tr>
+            <td><strong>Body fat %</strong></td>
+            <td>−3.1% lower</td>
+            <td>−0.9%</td>
+            <td>< 10⁻⁶</td>
+            <td>Metabolic benefit</td>
+          </tr>
+          <tr>
+            <td><strong>BMI</strong></td>
+            <td>+0.4 higher</td>
+            <td>+0.4 kg/m²</td>
+            <td>< 0.05</td>
+            <td>Muscle, not fat</td>
+          </tr>
+          <tr>
+            <td><strong>Adverse events</strong></td>
+            <td>No increase</td>
+            <td>—</td>
+            <td>NS</td>
+            <td>✓ Safety validated</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Drug development implication:</strong> Heterozygous MSTN LoF carriers represent a natural "dose-response" model for partial myostatin inhibition. The +10% muscle mass with zero safety signals validates the therapeutic window that pharmaceutical myostatin inhibitors aim to exploit.
+  </div>
+
+  <h2 class="section-subtitle">Variant Landscape</h2>
+  <div class="chart-container">
+    <div class="chart-title">MSTN Variant Types Identified in UK Biobank</div>
+    <canvas id="chartVariants"></canvas>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Notable MSTN Variants</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Variant</th>
+            <th>Type</th>
+            <th>Exon</th>
+            <th>Carrier Freq</th>
+            <th>Effect</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>K153R</strong></td><td>Missense</td><td>2</td><td>~1 in 300</td><td>Partial loss, +5% lean mass</td></tr>
+          <tr><td><strong>E164X</strong></td><td>Nonsense</td><td>2</td><td>~1 in 8,000</td><td>Full loss of one allele</td></tr>
+          <tr><td><strong>IVS1+5G>A</strong></td><td>Splice site</td><td>1-2</td><td>~1 in 15,000</td><td>Aberrant splicing, reduced protein</td></tr>
+          <tr><td><strong>D76N</strong></td><td>Missense</td><td>1</td><td>~1 in 5,000</td><td>Impaired processing</td></tr>
+          <tr><td><strong>Frameshift Δ1bp</strong></td><td>Deletion</td><td>3</td><td>~1 in 20,000</td><td>Truncated, non-functional</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== GLP-1 PROBLEM ==================== -->
+<div class="tab-panel" id="panel-glp1-problem">
+  <h2 class="section-title">The GLP-1 Muscle Loss Problem</h2>
+  <p>
+    GLP-1 receptor agonists (semaglutide, tirzepatide) and dual GIP/GLP-1 agonists represent the most successful drug class launch
+    in pharmaceutical history. However, weight loss is <strong>not purely fat loss</strong> — a significant fraction is lean body mass,
+    primarily skeletal muscle.
+  </p>
+
+  <div class="svg-container">
+    <svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg">
+      <text x="430" y="25" text-anchor="middle" font-family="Literata, serif" font-size="13" font-weight="600" fill="#1A1A1A">Weight Loss Composition on GLP-1 Agonists</text>
+
+      <!-- Semaglutide bar -->
+      <text x="60" y="68" text-anchor="end" font-family="Public Sans, sans-serif" font-size="9" font-weight="600" fill="#1A1A1A">Semaglutide 2.4mg</text>
+      <text x="60" y="82" text-anchor="end" font-family="Public Sans, sans-serif" font-size="7.5" fill="#8A8A8A">STEP 1 (68 wk)</text>
+      <rect x="70" y="60" width="520" height="30" rx="4" fill="#E8D5CC"/>
+      <rect x="70" y="60" width="375" height="30" rx="4" fill="#B44A2F"/>
+      <text x="250" y="80" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" font-weight="600" fill="white">Fat loss: ~72%</text>
+      <text x="450" y="80" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" font-weight="600" fill="#B44A2F">Lean loss: ~28%</text>
+      <text x="600" y="80" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5A5A">−15.3 kg total</text>
+
+      <!-- Tirzepatide bar -->
+      <text x="60" y="128" text-anchor="end" font-family="Public Sans, sans-serif" font-size="9" font-weight="600" fill="#1A1A1A">Tirzepatide 15mg</text>
+      <text x="60" y="142" text-anchor="end" font-family="Public Sans, sans-serif" font-size="7.5" fill="#8A8A8A">SURMOUNT-1 (72 wk)</text>
+      <rect x="70" y="120" width="580" height="30" rx="4" fill="#D4C0E8"/>
+      <rect x="70" y="120" width="406" height="30" rx="4" fill="#6A4C93"/>
+      <text x="275" y="140" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" font-weight="600" fill="white">Fat loss: ~70%</text>
+      <text x="510" y="140" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" font-weight="600" fill="#6A4C93">Lean loss: ~30%</text>
+      <text x="660" y="140" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5A5A">−22.5 kg total</text>
+
+      <!-- Liraglutide bar -->
+      <text x="60" y="188" text-anchor="end" font-family="Public Sans, sans-serif" font-size="9" font-weight="600" fill="#1A1A1A">Liraglutide 3.0mg</text>
+      <text x="60" y="202" text-anchor="end" font-family="Public Sans, sans-serif" font-size="7.5" fill="#8A8A8A">SCALE (56 wk)</text>
+      <rect x="70" y="180" width="360" height="30" rx="4" fill="#C4D4C8"/>
+      <rect x="70" y="180" width="234" height="30" rx="4" fill="#3A7D44"/>
+      <text x="175" y="200" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" font-weight="600" fill="white">Fat loss: ~65%</text>
+      <text x="340" y="200" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" font-weight="600" fill="#3A7D44">Lean loss: ~35%</text>
+      <text x="440" y="200" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5A5A">−8.0 kg total</text>
+
+      <!-- Caloric restriction bar -->
+      <text x="60" y="248" text-anchor="end" font-family="Public Sans, sans-serif" font-size="9" font-weight="600" fill="#1A1A1A">Caloric restriction</text>
+      <text x="60" y="262" text-anchor="end" font-family="Public Sans, sans-serif" font-size="7.5" fill="#8A8A8A">Diet alone (52 wk)</text>
+      <rect x="70" y="240" width="300" height="30" rx="4" fill="#D4D0C8"/>
+      <rect x="70" y="240" width="225" height="30" rx="4" fill="#8A8A8A"/>
+      <text x="170" y="260" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" font-weight="600" fill="white">Fat loss: ~75%</text>
+      <text x="285" y="260" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" font-weight="600" fill="#5A5A5A">Lean: ~25%</text>
+      <text x="380" y="260" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5A5A">−5.0 kg total</text>
+
+      <!-- Danger zone annotation -->
+      <rect x="630" y="55" width="210" height="85" rx="6" fill="#FDF2F2" stroke="#C1292E" stroke-width="1" stroke-dasharray="4,2"/>
+      <text x="735" y="75" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8.5" font-weight="600" fill="#C1292E">⚠️ Clinical Concern</text>
+      <text x="735" y="92" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8" fill="#5A5A5A">At 20+ kg weight loss:</text>
+      <text x="735" y="107" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8" fill="#C1292E">5–7 kg muscle lost</text>
+      <text x="735" y="122" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8" fill="#5A5A5A">→ Sarcopenia risk in elderly</text>
+    </svg>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-box">
+      <div class="number" style="color:var(--accent)">~100M</div>
+      <div class="label">Estimated GLP-1 users<br>by 2030 globally</div>
+    </div>
+    <div class="stat-box">
+      <div class="number" style="color:var(--red)">5–7 kg</div>
+      <div class="label">Lean mass lost<br>on high-dose semaglutide</div>
+    </div>
+    <div class="stat-box">
+      <div class="number" style="color:var(--purple)">39%</div>
+      <div class="label">Of GLP-1 patients >65<br>at sarcopenia risk</div>
+    </div>
+    <div class="stat-box">
+      <div class="number" style="color:var(--blue)">$0</div>
+      <div class="label">Approved adjuncts<br>for muscle preservation</div>
+    </div>
+  </div>
+
+  <h2 class="section-subtitle">Why Muscle Loss Matters</h2>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">Metabolic Consequences <span class="tag tag-red">Risk</span></div>
+      <ul style="margin-left:1.2rem; font-size:0.82rem; color:var(--text-secondary);">
+        <li><strong>Lower basal metabolic rate</strong> — muscle is metabolically active; losing it reduces daily energy expenditure by 50–70 kcal/kg lost</li>
+        <li><strong>Weight regain</strong> — reduced BMR predisposes to rebound weight gain upon GLP-1 discontinuation</li>
+        <li><strong>Insulin resistance</strong> — skeletal muscle is the primary site of glucose disposal; less muscle = worse glycemic control</li>
+        <li><strong>"Sarcopenic obesity"</strong> — if weight rebounds as fat, patients end up metabolically worse than baseline</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header">Functional Consequences <span class="tag tag-red">Risk</span></div>
+      <ul style="margin-left:1.2rem; font-size:0.82rem; color:var(--text-secondary);">
+        <li><strong>Falls & fractures</strong> — muscle loss + bone density reduction = dramatically higher fall risk in elderly</li>
+        <li><strong>Frailty acceleration</strong> — GLP-1 patients >65 losing muscle enter frailty trajectory faster</li>
+        <li><strong>Reduced physical capacity</strong> — grip strength, gait speed, stair climbing all decline</li>
+        <li><strong>Hospitalization risk</strong> — sarcopenia is an independent predictor of hospitalization and mortality</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-container">
+      <div class="chart-title">Weight Loss by Tissue Type Over Time</div>
+      <canvas id="chartTissueTime"></canvas>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">Lean Mass % of Total Weight Loss by Drug</div>
+      <canvas id="chartLeanPct"></canvas>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>The paradox:</strong> GLP-1 agonists produce transformative fat loss, but the accompanying muscle loss creates a new clinical problem. Exercise helps but doesn't fully compensate — especially in elderly or mobility-limited patients who need GLP-1s most. This is the gap that myostatin inhibitors could fill.
+  </div>
+</div>
+
+<!-- ==================== PIPELINE ==================== -->
+<div class="tab-panel" id="panel-pipeline">
+  <h2 class="section-title">Myostatin Inhibitor Pipeline</h2>
+  <p>Multiple approaches target the myostatin/activin pathway at different nodes. The 2026 UK Biobank genetic validation has reinvigorated interest after earlier clinical setbacks with broad-spectrum approaches.</p>
+
+  <div class="filter-bar" id="pipelineFilter">
+    <button class="filter-btn active" data-filter="all">All Approaches</button>
+    <button class="filter-btn" data-filter="antibody">Anti-MSTN Antibody</button>
+    <button class="filter-btn" data-filter="receptor">Receptor Blockade</button>
+    <button class="filter-btn" data-filter="trap">Ligand Trap</button>
+    <button class="filter-btn" data-filter="gene">Gene Therapy</button>
+    <button class="filter-btn" data-filter="small">Small Molecule</button>
+  </div>
+
+  <div class="dose-grid" id="pipelineCards">
+    <!-- Bimagrumab -->
+    <div class="company-card" data-type="receptor">
+      <h4>Bimagrumab</h4>
+      <div class="ticker">Versanis / Eli Lilly</div>
+      <div class="meta">Anti-ActRII antibody — blocks myostatin + activin + GDF-11 at receptor level</div>
+      <div class="pipeline-bar"><div class="pipeline-fill phase-2" style="width:55%"></div></div>
+      <div style="font-size:0.7rem; color:var(--gold); font-weight:500; margin-bottom:0.4rem;">Phase 2 (with semaglutide)</div>
+      <div class="detail-row"><span class="detail-label">Mechanism</span><span class="detail-value">Anti-activin type II receptor</span></div>
+      <div class="detail-row"><span class="detail-label">Key data</span><span class="detail-value">+4.4% lean mass + 20.5% fat loss</span></div>
+      <div class="detail-row"><span class="detail-label">Indication</span><span class="detail-value">Obesity (GLP-1 adjunct)</span></div>
+      <div class="detail-row"><span class="detail-label">Acquirer</span><span class="detail-value">Eli Lilly ($1.9B, 2023)</span></div>
+      <div class="detail-row"><span class="detail-label">Advantage</span><span class="detail-value">Proven combo with semaglutide</span></div>
+      <div class="detail-row"><span class="detail-label">Risk</span><span class="detail-value">Broad blockade → off-target effects</span></div>
+    </div>
+
+    <!-- Apitegromab -->
+    <div class="company-card" data-type="trap">
+      <h4>Apitegromab (SRK-015)</h4>
+      <div class="ticker">SRRK — Scholar Rock</div>
+      <div class="meta">Anti-latent myostatin — traps myostatin in inactive form, muscle-selective</div>
+      <div class="pipeline-bar"><div class="pipeline-fill phase-3" style="width:70%"></div></div>
+      <div style="font-size:0.7rem; color:var(--green); font-weight:500; margin-bottom:0.4rem;">Phase 3 SAPPHIRE (SMA)</div>
+      <div class="detail-row"><span class="detail-label">Mechanism</span><span class="detail-value">Traps pro/latent myostatin</span></div>
+      <div class="detail-row"><span class="detail-label">Key data</span><span class="detail-value">+1.5 pts HFMSE (SMA, Ph2 TOPAZ)</span></div>
+      <div class="detail-row"><span class="detail-label">Indication</span><span class="detail-value">SMA → potential GLP-1 pivot</span></div>
+      <div class="detail-row"><span class="detail-label">Market cap</span><span class="detail-value">~$700M (2026)</span></div>
+      <div class="detail-row"><span class="detail-label">Advantage</span><span class="detail-value">Myostatin-specific, low off-target</span></div>
+      <div class="detail-row"><span class="detail-label">Risk</span><span class="detail-value">SMA pivot ≠ obesity pivot yet</span></div>
+    </div>
+
+    <!-- Taldefgrobep alfa -->
+    <div class="company-card" data-type="antibody">
+      <h4>Taldefgrobep alfa</h4>
+      <div class="ticker">BHVN — Biohaven</div>
+      <div class="meta">Anti-myostatin adnectin — blocks active myostatin with high specificity</div>
+      <div class="pipeline-bar"><div class="pipeline-fill phase-3" style="width:70%"></div></div>
+      <div style="font-size:0.7rem; color:var(--green); font-weight:500; margin-bottom:0.4rem;">Phase 3 RESILIENT (SMA)</div>
+      <div class="detail-row"><span class="detail-label">Mechanism</span><span class="detail-value">Anti-myostatin adnectin (BMS)</span></div>
+      <div class="detail-row"><span class="detail-label">Key data</span><span class="detail-value">Dose-dependent lean mass ↑ (Ph2)</span></div>
+      <div class="detail-row"><span class="detail-label">Indication</span><span class="detail-value">SMA → sarcopenia → obesity</span></div>
+      <div class="detail-row"><span class="detail-label">Market cap</span><span class="detail-value">~$8B (2026)</span></div>
+      <div class="detail-row"><span class="detail-label">Advantage</span><span class="detail-value">Myostatin-specific, BMS heritage</span></div>
+      <div class="detail-row"><span class="detail-label">Risk</span><span class="detail-value">SMA Phase 3 must read out first</span></div>
+    </div>
+
+    <!-- Trevogrumab -->
+    <div class="company-card" data-type="antibody">
+      <h4>Trevogrumab</h4>
+      <div class="ticker">REGN — Regeneron</div>
+      <div class="meta">Anti-myostatin antibody — with garetosmab (anti-activin A) combo in obesity</div>
+      <div class="pipeline-bar"><div class="pipeline-fill phase-2" style="width:50%"></div></div>
+      <div style="font-size:0.7rem; color:var(--gold); font-weight:500; margin-bottom:0.4rem;">Phase 2 (obesity combination)</div>
+      <div class="detail-row"><span class="detail-label">Mechanism</span><span class="detail-value">Anti-myostatin + anti-activin A</span></div>
+      <div class="detail-row"><span class="detail-label">Key data</span><span class="detail-value">Lean mass preservation in Ph1</span></div>
+      <div class="detail-row"><span class="detail-label">Indication</span><span class="detail-value">Obesity / body composition</span></div>
+      <div class="detail-row"><span class="detail-label">Market cap</span><span class="detail-value">~$100B (Regeneron)</span></div>
+      <div class="detail-row"><span class="detail-label">Advantage</span><span class="detail-value">Dual-target + REGN resources</span></div>
+      <div class="detail-row"><span class="detail-label">Risk</span><span class="detail-value">Early stage, complex combo</span></div>
+    </div>
+
+    <!-- Follistatin Gene Therapy -->
+    <div class="company-card" data-type="gene">
+      <h4>Follistatin Gene Therapy</h4>
+      <div class="ticker">Various / Medical Tourism</div>
+      <div class="meta">AAV-delivered follistatin — endogenous myostatin neutralizer, one-time treatment</div>
+      <div class="pipeline-bar"><div class="pipeline-fill phase-1" style="width:30%"></div></div>
+      <div style="font-size:0.7rem; color:var(--blue); font-weight:500; margin-bottom:0.4rem;">Phase 1/2 (DMD/LGMD) + Medical Tourism</div>
+      <div class="detail-row"><span class="detail-label">Mechanism</span><span class="detail-value">AAV-follistatin overexpression</span></div>
+      <div class="detail-row"><span class="detail-label">Key data</span><span class="detail-value">Distance walked ↑, biopsy ↑ fiber size</span></div>
+      <div class="detail-row"><span class="detail-label">Indication</span><span class="detail-value">DMD, LGMD → aging/sarcopenia</span></div>
+      <div class="detail-row"><span class="detail-label">Provider</span><span class="detail-value">Nationwide Children's + offshore clinics</span></div>
+      <div class="detail-row"><span class="detail-label">Advantage</span><span class="detail-value">One-time treatment, natural mechanism</span></div>
+      <div class="detail-row"><span class="detail-label">Risk</span><span class="detail-value">AAV immunity, dosing precision, unregulated</span></div>
+    </div>
+
+    <!-- ACE-083 / Acceleron -->
+    <div class="company-card" data-type="trap">
+      <h4>ACE-083 (Discontinued)</h4>
+      <div class="ticker">Acceleron → Merck</div>
+      <div class="meta">Local follistatin-Fc fusion — trapped myostatin/activin at injection site</div>
+      <div class="pipeline-bar"><div class="pipeline-fill phase-2" style="width:40%"></div></div>
+      <div style="font-size:0.7rem; color:var(--text-tertiary); font-weight:500; margin-bottom:0.4rem;">Discontinued (2020) — lessons learned</div>
+      <div class="detail-row"><span class="detail-label">Mechanism</span><span class="detail-value">Local ActRIIB-Fc ligand trap</span></div>
+      <div class="detail-row"><span class="detail-label">Key data</span><span class="detail-value">Muscle volume ↑ but no function ↑</span></div>
+      <div class="detail-row"><span class="detail-label">Indication</span><span class="detail-value">FSHD, CMT</span></div>
+      <div class="detail-row"><span class="detail-label">Lesson</span><span class="detail-value">Size ≠ strength; need systemic</span></div>
+      <div class="detail-row"><span class="detail-label">Advantage</span><span class="detail-value">Local delivery concept validated</span></div>
+      <div class="detail-row"><span class="detail-label">Risk</span><span class="detail-value">Failed primary endpoint → discontinued</span></div>
+    </div>
+
+    <!-- GYM329 -->
+    <div class="company-card" data-type="antibody">
+      <h4>GYM329 (RO7204239)</h4>
+      <div class="ticker">Roche / Chugai</div>
+      <div class="meta">Recycling anti-latent myostatin — enhanced pharmacokinetics via sweeping antibody tech</div>
+      <div class="pipeline-bar"><div class="pipeline-fill phase-2" style="width:50%"></div></div>
+      <div style="font-size:0.7rem; color:var(--gold); font-weight:500; margin-bottom:0.4rem;">Phase 2/3 (SMA)</div>
+      <div class="detail-row"><span class="detail-label">Mechanism</span><span class="detail-value">Recycling anti-latent myostatin</span></div>
+      <div class="detail-row"><span class="detail-label">Key data</span><span class="detail-value">Q4W dosing, superior PK profile</span></div>
+      <div class="detail-row"><span class="detail-label">Indication</span><span class="detail-value">SMA → broader muscle wasting</span></div>
+      <div class="detail-row"><span class="detail-label">Market cap</span><span class="detail-value">~$220B (Roche)</span></div>
+      <div class="detail-row"><span class="detail-label">Advantage</span><span class="detail-value">Recycling tech → less frequent dosing</span></div>
+      <div class="detail-row"><span class="detail-label">Risk</span><span class="detail-value">SMA-focused, obesity pivot unclear</span></div>
+    </div>
+
+    <!-- Small molecule -->
+    <div class="company-card" data-type="small">
+      <h4>ALK4/5 Small Molecule Inhibitors</h4>
+      <div class="ticker">Multiple early-stage</div>
+      <div class="meta">Oral SMAD2/3 pathway inhibitors — could be the pill form of myostatin blockade</div>
+      <div class="pipeline-bar"><div class="pipeline-fill phase-pre" style="width:15%"></div></div>
+      <div style="font-size:0.7rem; color:var(--text-tertiary); font-weight:500; margin-bottom:0.4rem;">Preclinical / Discovery</div>
+      <div class="detail-row"><span class="detail-label">Mechanism</span><span class="detail-value">Oral ALK4/ALK5 kinase inhibitors</span></div>
+      <div class="detail-row"><span class="detail-label">Key data</span><span class="detail-value">Preclinical muscle hypertrophy</span></div>
+      <div class="detail-row"><span class="detail-label">Indication</span><span class="detail-value">Sarcopenia, obesity adjunct</span></div>
+      <div class="detail-row"><span class="detail-label">Timeline</span><span class="detail-value">3–5 years to clinic</span></div>
+      <div class="detail-row"><span class="detail-label">Advantage</span><span class="detail-value">Oral dosing, scalable</span></div>
+      <div class="detail-row"><span class="detail-label">Risk</span><span class="detail-value">TGF-β pathway pleiotropy</span></div>
+    </div>
+  </div>
+
+  <h2 class="section-subtitle">Pipeline by Phase</h2>
+  <div class="chart-container">
+    <div class="chart-title">Clinical Stage Distribution</div>
+    <canvas id="chartPipelinePhase"></canvas>
+  </div>
+</div>
+
+<!-- ==================== ARENA ==================== -->
+<div class="tab-panel" id="panel-arena">
+  <h2 class="section-title">Compound Arena — Head-to-Head</h2>
+  <p>Comparing the leading myostatin-pathway drug candidates across key dimensions relevant to the GLP-1 companion therapy opportunity.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Property</th>
+          <th>Bimagrumab</th>
+          <th>Apitegromab</th>
+          <th>Taldefgrobep</th>
+          <th>Trevogrumab</th>
+          <th>GYM329</th>
+          <th>Follistatin GT</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Developer</strong></td><td>Versanis/Lilly</td><td>Scholar Rock</td><td>Biohaven</td><td>Regeneron</td><td>Roche/Chugai</td><td>Various</td>
+        </tr>
+        <tr>
+          <td><strong>Target</strong></td><td>ActRII receptor</td><td>Latent myostatin</td><td>Active myostatin</td><td>Active myostatin</td><td>Latent myostatin</td><td>Multiple ligands</td>
+        </tr>
+        <tr>
+          <td><strong>Specificity</strong></td><td>Low (blocks MSTN+activin+GDF-11)</td><td>High (MSTN-only)</td><td>High (MSTN-only)</td><td>Moderate (MSTN + activin combo)</td><td>High (MSTN-only)</td><td>Moderate</td>
+        </tr>
+        <tr>
+          <td><strong>Route</strong></td><td>IV / SC q4w</td><td>IV q4w</td><td>SC q4w</td><td>SC</td><td>SC q4w</td><td>IM (one-time)</td>
+        </tr>
+        <tr>
+          <td><strong>Phase (2026)</strong></td><td>Phase 2 (obesity)</td><td>Phase 3 (SMA)</td><td>Phase 3 (SMA)</td><td>Phase 2 (obesity)</td><td>Phase 2/3 (SMA)</td><td>Phase 1/2</td>
+        </tr>
+        <tr>
+          <td><strong>GLP-1 combo data</strong></td><td>✓ Yes (with sema)</td><td>✗ Not yet</td><td>✗ Not yet</td><td>Planned</td><td>✗ Not yet</td><td>✗ N/A</td>
+        </tr>
+        <tr>
+          <td><strong>Lean mass ↑</strong></td><td>+4.4%</td><td>Trend positive</td><td>Dose-dependent ↑</td><td>Preserved</td><td>Pending</td><td>↑ Fiber size (biopsy)</td>
+        </tr>
+        <tr>
+          <td><strong>Safety profile</strong></td>
+          <td>Diarrhea, skin AEs</td>
+          <td>Clean (TOPAZ 36mo)</td>
+          <td>ISRs, mild</td>
+          <td>Early, mild</td>
+          <td>Clean</td>
+          <td>AAV immune response</td>
+        </tr>
+        <tr>
+          <td><strong>Investability</strong></td>
+          <td>Via LLY ($780B)</td>
+          <td>Pure-play ($700M)</td>
+          <td>BHVN ($8B)</td>
+          <td>REGN ($100B)</td>
+          <td>Via RHHBY ($220B)</td>
+          <td>N/A (private)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-container">
+      <div class="chart-title">Compound Capability Radar</div>
+      <canvas id="chartArenaRadar"></canvas>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">Specificity vs Breadth Trade-off</div>
+      <canvas id="chartSpecBreadth"></canvas>
+    </div>
+  </div>
+
+  <h2 class="section-subtitle">Why Bimagrumab Leads (for Now)</h2>
+  <div class="card">
+    <div class="card-header">The Versanis/Lilly Phase 2 <span class="tag tag-gold">Key Data</span></div>
+    <p>In a Phase 2 study combining bimagrumab with semaglutide 2.4mg in obese adults:</p>
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="number" style="color:var(--green)">+4.4%</div>
+        <div class="label">Lean mass gain<br>(vs semaglutide alone)</div>
+      </div>
+      <div class="stat-box">
+        <div class="number" style="color:var(--accent)">−20.5%</div>
+        <div class="label">Fat mass reduction<br>(total body fat)</div>
+      </div>
+      <div class="stat-box">
+        <div class="number" style="color:var(--blue)">89%</div>
+        <div class="label">Of weight lost was fat<br>(vs 72% sema alone)</div>
+      </div>
+      <div class="stat-box">
+        <div class="number" style="color:var(--purple)">$1.9B</div>
+        <div class="label">Lilly acquisition price<br>(Versanis, 2023)</div>
+      </div>
+    </div>
+    <p style="margin-top:0.75rem;">This is the only myostatin-pathway inhibitor with <strong>direct GLP-1 combination data</strong>, giving Eli Lilly a significant first-mover advantage. The combination shifted weight loss composition from ~72% fat to ~89% fat, nearly eliminating the muscle loss problem.</p>
+  </div>
+
+  <h2 class="section-subtitle">Why Scholar Rock (SRRK) Could Leapfrog</h2>
+  <div class="card">
+    <div class="card-header">The Specificity Advantage <span class="tag tag-green">Thesis</span></div>
+    <p>
+      Apitegromab uniquely targets <strong>latent myostatin only</strong> — it doesn't block activin A, GDF-11, or other TGF-β
+      ligands. This myostatin-selective approach could have a superior safety profile for chronic dosing in the obesity population
+      (millions of patients for years). The UK Biobank data validates exactly this: MSTN-specific LoF with no adverse effects.
+    </p>
+    <p>
+      If SRRK's Phase 3 SMA data reads out positively, the platform validation + genetic proof-of-concept could trigger a pivot
+      into the obesity/GLP-1 companion space — potentially the largest indication expansion in biotech.
+    </p>
+  </div>
+</div>
+
+<!-- ==================== ESTIMATOR ==================== -->
+<div class="tab-panel" id="panel-estimator">
+  <h2 class="section-title">Muscle Preservation Estimator</h2>
+  <p>Estimate body composition outcomes for different GLP-1 + myostatin inhibitor combination scenarios. Adjust patient parameters and treatment options to see projected lean mass preservation.</p>
+
+  <div class="grid-2">
+    <div class="estimator-panel">
+      <h3 class="section-subtitle" style="margin-top:0;">Patient Parameters</h3>
+
+      <div class="preset-row">
+        <button class="preset-btn active" data-preset="typical" onclick="applyPreset('typical')">Typical Adult</button>
+        <button class="preset-btn" data-preset="elderly" onclick="applyPreset('elderly')">Elderly (65+)</button>
+        <button class="preset-btn" data-preset="athlete" onclick="applyPreset('athlete')">Active/Athletic</button>
+        <button class="preset-btn" data-preset="sarcopenic" onclick="applyPreset('sarcopenic')">Sarcopenic</button>
+        <button class="preset-btn" data-preset="optimal" onclick="applyPreset('optimal')">Optimal Combo</button>
+      </div>
+
+      <div class="slider-group">
+        <label>Starting Weight (kg) <span id="valWeight">100</span></label>
+        <input type="range" id="slWeight" min="60" max="180" value="100" oninput="updateEstimator()">
+      </div>
+      <div class="slider-group">
+        <label>Starting Lean Mass % <span id="valLean">55</span></label>
+        <input type="range" id="slLean" min="30" max="75" value="55" oninput="updateEstimator()">
+      </div>
+      <div class="slider-group">
+        <label>GLP-1 Weight Loss % <span id="valWL">15</span></label>
+        <input type="range" id="slWL" min="5" max="25" value="15" oninput="updateEstimator()">
+      </div>
+      <div class="slider-group">
+        <label>Lean Loss Without MSTN Inhibitor (%) <span id="valLeanLoss">28</span></label>
+        <input type="range" id="slLeanLoss" min="15" max="40" value="28" oninput="updateEstimator()">
+      </div>
+      <div class="slider-group">
+        <label>MSTN Inhibitor Lean Preservation (%) <span id="valPreserve">60</span></label>
+        <input type="range" id="slPreserve" min="0" max="90" value="60" oninput="updateEstimator()">
+      </div>
+      <div class="slider-group">
+        <label>Exercise Compliance (hrs/week) <span id="valExercise">2</span></label>
+        <input type="range" id="slExercise" min="0" max="10" value="2" oninput="updateEstimator()">
+      </div>
+      <div class="slider-group">
+        <label>Age Factor (years) <span id="valAge">45</span></label>
+        <input type="range" id="slAge" min="25" max="80" value="45" oninput="updateEstimator()">
+      </div>
+    </div>
+
+    <div>
+      <div class="grid-2">
+        <div class="result-card">
+          <div class="big-num" style="color:var(--red)" id="resLeanLossNoTx">—</div>
+          <div class="unit">kg lean mass lost<br><strong>GLP-1 alone</strong></div>
+        </div>
+        <div class="result-card">
+          <div class="big-num" style="color:var(--green)" id="resLeanLossCombo">—</div>
+          <div class="unit">kg lean mass lost<br><strong>GLP-1 + MSTN inhibitor</strong></div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:0.75rem;">
+        <div class="result-card">
+          <div class="big-num" style="color:var(--accent)" id="resMusclePreserved">—</div>
+          <div class="unit">kg muscle preserved<br><strong>by adding MSTN inhibitor</strong></div>
+        </div>
+        <div class="result-card">
+          <div class="big-num" style="color:var(--blue)" id="resFatPct">—</div>
+          <div class="unit">% of weight loss as fat<br><strong>with MSTN inhibitor</strong></div>
+        </div>
+      </div>
+
+      <div class="chart-container" style="margin-top:0.75rem;">
+        <div class="chart-title">Body Composition Comparison</div>
+        <canvas id="chartEstimator"></canvas>
+      </div>
+
+      <div class="card" style="margin-top:0.75rem;">
+        <div class="card-header">Assessment</div>
+        <p id="estimatorAssessment" style="font-size:0.82rem;"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== INVESTMENT ==================== -->
+<div class="tab-panel" id="panel-investment">
+  <h2 class="section-title">Investment Thesis</h2>
+  <p>The convergence of human genetic validation (UK Biobank 2026) with the GLP-1 muscle loss problem creates a unique investment window in the myostatin inhibitor space.</p>
+
+  <div class="svg-container">
+    <svg viewBox="0 0 860 280" xmlns="http://www.w3.org/2000/svg">
+      <text x="430" y="25" text-anchor="middle" font-family="Literata, serif" font-size="13" font-weight="600" fill="#1A1A1A">Investable Universe — Myostatin × GLP-1</text>
+
+      <!-- Pure play -->
+      <rect x="30" y="50" width="250" height="200" rx="8" fill="#F2F9F3" stroke="#3A7D44" stroke-width="1.2"/>
+      <text x="155" y="72" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="10" font-weight="600" fill="#3A7D44">Pure-Play Exposure</text>
+      <text x="155" y="92" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8.5" fill="#5A5A5A">Highest risk/reward</text>
+
+      <rect x="50" y="105" width="210" height="30" rx="4" fill="white" stroke="#3A7D44" stroke-width="0.8"/>
+      <text x="60" y="124" font-family="JetBrains Mono, monospace" font-size="9" font-weight="500" fill="#3A7D44">SRRK</text>
+      <text x="130" y="124" font-family="Public Sans, sans-serif" font-size="8" fill="#5A5A5A">Scholar Rock • $700M</text>
+
+      <rect x="50" y="145" width="210" height="30" rx="4" fill="white" stroke="#3A7D44" stroke-width="0.8"/>
+      <text x="60" y="164" font-family="JetBrains Mono, monospace" font-size="9" font-weight="500" fill="#3A7D44">BHVN</text>
+      <text x="130" y="164" font-family="Public Sans, sans-serif" font-size="8" fill="#5A5A5A">Biohaven • $8B</text>
+
+      <!-- Big pharma -->
+      <rect x="310" y="50" width="250" height="200" rx="8" fill="#F0F7FB" stroke="#2A6F97" stroke-width="1.2"/>
+      <text x="435" y="72" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="10" font-weight="600" fill="#2A6F97">Big Pharma Acquirers</text>
+      <text x="435" y="92" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8.5" fill="#5A5A5A">Lower risk, diluted exposure</text>
+
+      <rect x="330" y="105" width="210" height="30" rx="4" fill="white" stroke="#2A6F97" stroke-width="0.8"/>
+      <text x="340" y="124" font-family="JetBrains Mono, monospace" font-size="9" font-weight="500" fill="#2A6F97">LLY</text>
+      <text x="390" y="124" font-family="Public Sans, sans-serif" font-size="8" fill="#5A5A5A">Eli Lilly • bimagrumab • $780B</text>
+
+      <rect x="330" y="145" width="210" height="30" rx="4" fill="white" stroke="#2A6F97" stroke-width="0.8"/>
+      <text x="340" y="164" font-family="JetBrains Mono, monospace" font-size="9" font-weight="500" fill="#2A6F97">REGN</text>
+      <text x="400" y="164" font-family="Public Sans, sans-serif" font-size="8" fill="#5A5A5A">Regeneron • trevogrumab • $100B</text>
+
+      <rect x="330" y="185" width="210" height="30" rx="4" fill="white" stroke="#2A6F97" stroke-width="0.8"/>
+      <text x="340" y="204" font-family="JetBrains Mono, monospace" font-size="9" font-weight="500" fill="#2A6F97">RHHBY</text>
+      <text x="408" y="204" font-family="Public Sans, sans-serif" font-size="8" fill="#5A5A5A">Roche • GYM329 • $220B</text>
+
+      <!-- GLP-1 overlay -->
+      <rect x="590" y="50" width="250" height="200" rx="8" fill="#FDF5F2" stroke="#B44A2F" stroke-width="1.2"/>
+      <text x="715" y="72" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="10" font-weight="600" fill="#B44A2F">GLP-1 Market Exposure</text>
+      <text x="715" y="92" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8.5" fill="#5A5A5A">Indirect beneficiaries</text>
+
+      <rect x="610" y="105" width="210" height="30" rx="4" fill="white" stroke="#B44A2F" stroke-width="0.8"/>
+      <text x="620" y="124" font-family="JetBrains Mono, monospace" font-size="9" font-weight="500" fill="#B44A2F">NVO</text>
+      <text x="670" y="124" font-family="Public Sans, sans-serif" font-size="8" fill="#5A5A5A">Novo Nordisk • sema • $380B</text>
+
+      <rect x="610" y="145" width="210" height="30" rx="4" fill="white" stroke="#B44A2F" stroke-width="0.8"/>
+      <text x="620" y="164" font-family="JetBrains Mono, monospace" font-size="9" font-weight="500" fill="#B44A2F">LLY</text>
+      <text x="670" y="164" font-family="Public Sans, sans-serif" font-size="8" fill="#5A5A5A">Eli Lilly • tirz + bima • $780B</text>
+
+      <rect x="610" y="185" width="210" height="30" rx="4" fill="white" stroke="#B44A2F" stroke-width="0.8"/>
+      <text x="620" y="204" font-family="JetBrains Mono, monospace" font-size="9" font-weight="500" fill="#B44A2F">AMGN</text>
+      <text x="680" y="204" font-family="Public Sans, sans-serif" font-size="8" fill="#5A5A5A">Amgen • MariTide • $160B</text>
+    </svg>
+  </div>
+
+  <h2 class="section-subtitle">Market Sizing</h2>
+  <div class="grid-2">
+    <div class="chart-container">
+      <div class="chart-title">GLP-1 Market & MSTN Companion TAM Projection</div>
+      <canvas id="chartTAM"></canvas>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">Company Valuation vs MSTN Exposure</div>
+      <canvas id="chartValuation"></canvas>
+    </div>
+  </div>
+
+  <h2 class="section-subtitle">Bull Case</h2>
+  <div class="thesis-card thesis-bull">
+    <h4>🐂 Why Myostatin Inhibitors Win</h4>
+    <ul>
+      <li><strong>Genetic proof-of-concept:</strong> 1.1M-person UK Biobank study validates MSTN LoF = safe muscle gain in humans, removing the largest overhang</li>
+      <li><strong>Massive TAM:</strong> If even 15% of GLP-1 patients add a muscle-preserving adjunct at ~$10K/yr → $15B+ market</li>
+      <li><strong>Clinical urgency:</strong> FDA and physicians increasingly concerned about GLP-1 muscle loss; regulatory tailwind for combination</li>
+      <li><strong>Lilly's $1.9B bet:</strong> One of the world's most sophisticated pharma companies validated the thesis with the Versanis acquisition</li>
+      <li><strong>Multiple shots on goal:</strong> 6+ clinical candidates across different mechanisms — at least one likely succeeds</li>
+      <li><strong>Aging population:</strong> Beyond GLP-1, sarcopenia in aging (2B+ people >50 by 2050) is a standalone market</li>
+    </ul>
+  </div>
+
+  <div class="thesis-card thesis-bear">
+    <h4>🐻 Why It Might Not Work</h4>
+    <ul>
+      <li><strong>History of failure:</strong> Myostatin inhibitors have a checkered clinical history — stamulumab, ACE-083, and others failed to show functional benefit despite muscle mass gains</li>
+      <li><strong>Mass ≠ Function:</strong> ACE-083 taught us that bigger muscles don't always mean stronger muscles; the link isn't automatic</li>
+      <li><strong>Exercise is free:</strong> Resistance training is an effective muscle-preserving intervention that could reduce demand for expensive biologics</li>
+      <li><strong>Safety with chronic use:</strong> Long-term myostatin inhibition in millions of patients is uncharted territory; activin/GDF-11 blockade has cardiac concerns</li>
+      <li><strong>Reimbursement risk:</strong> Payers may push back on adding a $10K+/yr biologic to an already-expensive GLP-1 regimen</li>
+      <li><strong>Oral GLP-1 competition:</strong> If oral semaglutide captures the market, it may accelerate pricing pressure across the stack</li>
+    </ul>
+  </div>
+
+  <h2 class="section-subtitle">Catalyst Calendar</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Catalyst</th>
+          <th>Company</th>
+          <th>Impact</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Q2 2026</strong></td><td>Bimagrumab + semaglutide Ph2 full data</td><td>LLY</td><td>Defines GLP-1 combo standard</td></tr>
+        <tr><td><strong>H2 2026</strong></td><td>SAPPHIRE Ph3 topline (SMA)</td><td>SRRK</td><td>Platform validation for apitegromab</td></tr>
+        <tr><td><strong>H2 2026</strong></td><td>RESILIENT Ph3 topline (SMA)</td><td>BHVN</td><td>Platform validation for taldefgrobep</td></tr>
+        <tr><td><strong>2026</strong></td><td>Trevogrumab/garetosmab Ph2 data</td><td>REGN</td><td>Dual-target approach validation</td></tr>
+        <tr><td><strong>2026–27</strong></td><td>LLY Phase 3 design (obesity combo)</td><td>LLY</td><td>If initiated = massive signal</td></tr>
+        <tr><td><strong>2027</strong></td><td>GYM329 SMA data + expansion</td><td>RHHBY</td><td>Recycling antibody advantage</td></tr>
+        <tr><td><strong>2027–28</strong></td><td>FDA guidance on muscle endpoints</td><td>All</td><td>Regulatory clarity for combo approvals</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="section-subtitle">Actionable Thesis</h2>
+  <div class="card">
+    <div class="card-header">Tiered Exposure Strategy <span class="tag tag-accent">Investment</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tier</th>
+            <th>Ticker</th>
+            <th>Thesis</th>
+            <th>Risk</th>
+            <th>Timing</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>High conviction</strong></td>
+            <td>SRRK</td>
+            <td>Pure-play MSTN, cheapest entry, Ph3 catalyst. If obesity pivot announced → re-rate.</td>
+            <td>High</td>
+            <td>Before SAPPHIRE readout</td>
+          </tr>
+          <tr>
+            <td><strong>Core position</strong></td>
+            <td>LLY</td>
+            <td>Owns bimagrumab + tirzepatide. Positioned to dominate combo market.</td>
+            <td>Low</td>
+            <td>Core hold</td>
+          </tr>
+          <tr>
+            <td><strong>Speculative</strong></td>
+            <td>BHVN</td>
+            <td>Taldefgrobep + diversified neuroscience pipeline. MSTN is upside optionality.</td>
+            <td>Medium</td>
+            <td>Before RESILIENT readout</td>
+          </tr>
+          <tr>
+            <td><strong>Watch list</strong></td>
+            <td>REGN</td>
+            <td>Dual-target approach interesting but early. Monitor Ph2 data.</td>
+            <td>Low</td>
+            <td>Wait for data</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== REFERENCES ==================== -->
+<div class="tab-panel" id="panel-references">
+  <h2 class="section-title">References</h2>
+  <ol class="ref-list">
+    <li>UK Biobank MSTN LoF study. Humans with function-disrupting variants in the myostatin gene (MSTN) have increased skeletal muscle mass and strength, and less adiposity. <em>Nature Communications</em> (2026). <a href="https://doi.org/10.1038/s41467-026-70422-2">doi:10.1038/s41467-026-70422-2</a></li>
+    <li>McPherron AC, Lee SJ. Double muscling in cattle due to mutations in the myostatin gene. <em>Proc. Natl. Acad. Sci. USA</em> 94, 12457–12461 (1997).</li>
+    <li>Schuelke M et al. Myostatin mutation associated with gross muscle hypertrophy in a child. <em>N. Engl. J. Med.</em> 350, 2682–2688 (2004).</li>
+    <li>Lee SJ, McPherron AC. Regulation of myostatin activity and muscle growth. <em>PNAS</em> 98, 9306–9311 (2001).</li>
+    <li>Wolfman NM et al. Activation of latent myostatin by the BMP-1/tolloid family of metalloproteinases. <em>Proc. Natl. Acad. Sci. USA</em> 100, 15842–15846 (2003).</li>
+    <li>Grobet L et al. A deletion in the bovine myostatin gene causes the double-muscled phenotype in cattle. <em>Nat. Genet.</em> 17, 71–74 (1997).</li>
+    <li>Becker C et al. Myostatin antibody (LY2495655) in older weak fallers: a proof-of-concept, randomised, phase 2 trial. <em>Lancet Diab. Endocrinol.</em> 3, 948–957 (2015).</li>
+    <li>Crawford TO et al. Safety and efficacy of apitegromab in patients with spinal muscular atrophy types 2 and 3: the phase 2 TOPAZ study. <em>Neurology</em> 102, e209151 (2024).</li>
+    <li>Heymsfield SB et al. Effect of bimagrumab vs placebo on body fat mass among adults with type 2 diabetes and obesity: a phase 2 randomized clinical trial. <em>JAMA Netw. Open</em> 4, e2033457 (2021).</li>
+    <li>Wilding JPH et al. Once-weekly semaglutide in adults with overweight or obesity (STEP 1). <em>N. Engl. J. Med.</em> 384, 989–1002 (2021).</li>
+    <li>Jastreboff AM et al. Tirzepatide once weekly for the treatment of obesity (SURMOUNT-1). <em>N. Engl. J. Med.</em> 387, 205–216 (2022).</li>
+    <li>Trendelenburg AU et al. Myostatin reduces Akt/TORC1/p70S6K signaling, inhibiting myoblast differentiation and myotube size. <em>Am. J. Physiol. Cell Physiol.</em> 296, C1258–C1270 (2009).</li>
+    <li>Lee SJ. Quadrupling muscle mass in mice by targeting TGF-beta signaling pathways. <em>PLoS ONE</em> 2, e789 (2007).</li>
+    <li>Santiago C et al. The K153R polymorphism in the myostatin gene and muscle power phenotypes. <em>PLoS One</em> 6, e16323 (2011).</li>
+    <li>Leonska-Duniec A et al. Genetic variants in myostatin and its receptors promote elite athlete status. <em>BMC Genomics</em> 24, 761 (2023).</li>
+    <li>Sudlow C et al. UK Biobank: an open access resource for identifying the causes of a wide range of complex diseases. <em>PLoS Med.</em> 12, e1001779 (2015).</li>
+    <li>McCoy JC et al. Molecular insights into myostatin biology. In <em>Myostatin: Biology and Clinical Applications</em>. Springer (2023).</li>
+    <li>Lach-Trifilieff E et al. An antibody blocking activin type II receptors induces strong skeletal muscle hypertrophy and protects from atrophy. <em>Mol. Cell. Biol.</em> 34, 606–618 (2014).</li>
+    <li>Ferrell RE et al. Frequent sequence variation in the human myostatin (GDF8) gene as a marker for analysis of muscle-related phenotypes. <em>Genomics</em> 62, 203–207 (1999).</li>
+    <li>FightAging! Myostatin inhibition and the muscle wasting problem of GLP-1 therapies. <em>FightAging.org</em> (March 2026). <a href="https://www.fightaging.org/archives/2026/03/">fightaging.org</a></li>
+  </ol>
+</div>
+
+</main>
+
+<footer class="site-footer">
+  <p>Myostatin × GLP-1 Muscle Preservation Analyzer • Built by Q ⚡ for Quentin • Data from Nature Comms 2026, UK Biobank, ClinicalTrials.gov</p>
+  <p style="margin-top:0.25rem;">Not financial advice. For research and educational purposes only.</p>
+</footer>
+
+<script>
+// ============ TAB SYSTEM ============
+const tabBtns = document.querySelectorAll('.tab-btn');
+const tabPanels = document.querySelectorAll('.tab-panel');
+let chartsInitialized = {};
+
+tabBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tabBtns.forEach(b => b.classList.remove('active'));
+    tabPanels.forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const panel = document.getElementById('panel-' + btn.dataset.tab);
+    panel.classList.add('active');
+    initChartsForTab(btn.dataset.tab);
+  });
+});
+
+// ============ PIPELINE FILTER ============
+document.querySelectorAll('#pipelineFilter .filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#pipelineFilter .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.dataset.filter;
+    document.querySelectorAll('#pipelineCards .company-card').forEach(card => {
+      card.style.display = (filter === 'all' || card.dataset.type === filter) ? '' : 'none';
+    });
+  });
+});
+
+// ============ CHART DEFAULTS ============
+Chart.defaults.font.family = "'Public Sans', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#5A5A5A';
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
+Chart.defaults.plugins.legend.labels.pointStyle = 'circle';
+Chart.defaults.plugins.legend.labels.padding = 14;
+
+const colors = {
+  accent: '#B44A2F', accentLight: '#D4724E',
+  blue: '#2A6F97', blueLight: '#468FAF',
+  green: '#3A7D44', greenLight: '#5A9E63',
+  purple: '#6A4C93', gold: '#B58A2F',
+  red: '#C1292E', gray: '#8A8A8A'
+};
+
+function initChartsForTab(tab) {
+  if (chartsInitialized[tab]) return;
+  chartsInitialized[tab] = true;
+
+  if (tab === 'genetics') initGeneticsCharts();
+  if (tab === 'glp1-problem') initGLP1Charts();
+  if (tab === 'pipeline') initPipelineCharts();
+  if (tab === 'arena') initArenaCharts();
+  if (tab === 'estimator') { initEstimatorChart(); updateEstimator(); }
+  if (tab === 'investment') initInvestmentCharts();
+}
+
+// ============ GENETICS CHARTS ============
+function initGeneticsCharts() {
+  new Chart(document.getElementById('chartBodyComp'), {
+    type: 'bar',
+    data: {
+      labels: ['Append. Lean Mass', 'Whole-Body Lean', 'Grip Strength', 'Body Fat %', 'BMI'],
+      datasets: [{
+        label: 'MSTN LoF Carriers',
+        data: [10.4, 8.7, 5.2, -3.1, 1.5],
+        backgroundColor: [colors.green, colors.green, colors.blue, colors.accent, colors.gray],
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false },
+        title: { display: true, text: '% Difference vs Non-Carriers', font: { size: 11 } }
+      },
+      scales: {
+        y: { grid: { color: '#EEEBE5' }, title: { display: true, text: '% Change' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('chartEffectCompare'), {
+    type: 'bar',
+    data: {
+      labels: ['MSTN LoF', 'ACTN3 R577X', 'FTO rs9939609', 'MC4R LoF', 'PPARGC1A'],
+      datasets: [{
+        label: 'Lean Mass Effect (%)',
+        data: [10.4, 2.1, -1.5, -3.2, 1.8],
+        backgroundColor: [colors.accent, colors.blue, colors.gray, colors.gray, colors.blue],
+        borderRadius: 4
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: { legend: { display: false },
+        title: { display: true, text: 'MSTN LoF has the largest single-gene muscle effect', font: { size: 11 } }
+      },
+      scales: {
+        x: { grid: { color: '#EEEBE5' }, title: { display: true, text: '% Lean Mass Effect' } },
+        y: { grid: { display: false } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('chartVariants'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Missense (partial LoF)', 'Nonsense (full LoF)', 'Splice site', 'Frameshift', 'Structural variants'],
+      datasets: [{
+        data: [55, 18, 12, 10, 5],
+        backgroundColor: [colors.blue, colors.accent, colors.green, colors.purple, colors.gold]
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'bottom' },
+        title: { display: true, text: 'Variant Types Contributing to MSTN LoF', font: { size: 11 } }
+      }
+    }
+  });
+}
+
+// ============ GLP-1 CHARTS ============
+function initGLP1Charts() {
+  new Chart(document.getElementById('chartTissueTime'), {
+    type: 'line',
+    data: {
+      labels: ['Baseline', 'Week 12', 'Week 24', 'Week 36', 'Week 48', 'Week 68'],
+      datasets: [
+        {
+          label: 'Fat mass (kg)',
+          data: [0, -3.2, -6.8, -9.5, -11.2, -11.0],
+          borderColor: colors.accent,
+          backgroundColor: 'rgba(180,74,47,0.1)',
+          fill: true, tension: 0.3
+        },
+        {
+          label: 'Lean mass (kg)',
+          data: [0, -0.8, -2.0, -3.2, -4.0, -4.3],
+          borderColor: colors.blue,
+          backgroundColor: 'rgba(42,111,151,0.1)',
+          fill: true, tension: 0.3
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { title: { display: true, text: 'Semaglutide 2.4mg (STEP 1)', font: { size: 11 } } },
+      scales: {
+        y: { grid: { color: '#EEEBE5' }, title: { display: true, text: 'Change from baseline (kg)' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('chartLeanPct'), {
+    type: 'bar',
+    data: {
+      labels: ['Liraglutide 3.0', 'Semaglutide 2.4', 'Tirzepatide 15', 'Caloric Restriction', 'Bima + Sema'],
+      datasets: [
+        {
+          label: 'Fat loss %',
+          data: [65, 72, 70, 75, 89],
+          backgroundColor: colors.accent,
+          borderRadius: 4
+        },
+        {
+          label: 'Lean loss %',
+          data: [35, 28, 30, 25, 11],
+          backgroundColor: colors.blue,
+          borderRadius: 4
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        title: { display: true, text: '% of Total Weight Loss by Tissue Type', font: { size: 11 } },
+        tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.raw + '%' } }
+      },
+      scales: {
+        y: { stacked: true, max: 100, grid: { color: '#EEEBE5' }, title: { display: true, text: '%' } },
+        x: { stacked: true, grid: { display: false } }
+      }
+    }
+  });
+}
+
+// ============ PIPELINE CHARTS ============
+function initPipelineCharts() {
+  new Chart(document.getElementById('chartPipelinePhase'), {
+    type: 'bar',
+    data: {
+      labels: ['Preclinical', 'Phase 1', 'Phase 2', 'Phase 3'],
+      datasets: [
+        { label: 'Antibody', data: [1, 0, 2, 2], backgroundColor: colors.accent, borderRadius: 4 },
+        { label: 'Receptor blockade', data: [0, 0, 1, 0], backgroundColor: colors.blue, borderRadius: 4 },
+        { label: 'Ligand trap', data: [0, 0, 0, 1], backgroundColor: colors.green, borderRadius: 4 },
+        { label: 'Gene therapy', data: [1, 1, 0, 0], backgroundColor: colors.purple, borderRadius: 4 },
+        { label: 'Small molecule', data: [3, 0, 0, 0], backgroundColor: colors.gray, borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { stacked: true, grid: { color: '#EEEBE5' }, title: { display: true, text: 'Number of Programs' } },
+        x: { stacked: true, grid: { display: false } }
+      }
+    }
+  });
+}
+
+// ============ ARENA CHARTS ============
+function initArenaCharts() {
+  new Chart(document.getElementById('chartArenaRadar'), {
+    type: 'radar',
+    data: {
+      labels: ['Specificity', 'Efficacy Data', 'Safety Profile', 'GLP-1 Combo Data', 'Dosing Convenience', 'Development Stage'],
+      datasets: [
+        {
+          label: 'Bimagrumab',
+          data: [4, 8, 6, 9, 6, 6],
+          borderColor: colors.accent,
+          backgroundColor: 'rgba(180,74,47,0.1)',
+          pointBackgroundColor: colors.accent
+        },
+        {
+          label: 'Apitegromab',
+          data: [9, 6, 8, 2, 5, 7],
+          borderColor: colors.green,
+          backgroundColor: 'rgba(58,125,68,0.1)',
+          pointBackgroundColor: colors.green
+        },
+        {
+          label: 'Taldefgrobep',
+          data: [8, 6, 7, 2, 7, 7],
+          borderColor: colors.blue,
+          backgroundColor: 'rgba(42,111,151,0.1)',
+          pointBackgroundColor: colors.blue
+        },
+        {
+          label: 'Trevogrumab',
+          data: [6, 4, 5, 3, 6, 5],
+          borderColor: colors.purple,
+          backgroundColor: 'rgba(106,76,147,0.1)',
+          pointBackgroundColor: colors.purple
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: { r: { beginAtZero: true, max: 10, grid: { color: '#EEEBE5' }, pointLabels: { font: { size: 10 } } } },
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+
+  new Chart(document.getElementById('chartSpecBreadth'), {
+    type: 'bubble',
+    data: {
+      datasets: [
+        { label: 'Bimagrumab', data: [{ x: 2, y: 9, r: 14 }], backgroundColor: 'rgba(180,74,47,0.6)' },
+        { label: 'Apitegromab', data: [{ x: 9, y: 6, r: 10 }], backgroundColor: 'rgba(58,125,68,0.6)' },
+        { label: 'Taldefgrobep', data: [{ x: 8, y: 6.5, r: 11 }], backgroundColor: 'rgba(42,111,151,0.6)' },
+        { label: 'Trevogrumab', data: [{ x: 5, y: 5, r: 12 }], backgroundColor: 'rgba(106,76,147,0.6)' },
+        { label: 'GYM329', data: [{ x: 8, y: 5, r: 13 }], backgroundColor: 'rgba(181,138,47,0.6)' },
+        { label: 'Follistatin GT', data: [{ x: 4, y: 8, r: 8 }], backgroundColor: 'rgba(138,138,138,0.6)' }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: { title: { display: true, text: 'Myostatin Specificity →' }, min: 0, max: 10, grid: { color: '#EEEBE5' } },
+        y: { title: { display: true, text: 'Efficacy Evidence →' }, min: 0, max: 10, grid: { color: '#EEEBE5' } }
+      },
+      plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: ctx => ctx.dataset.label } } }
+    }
+  });
+}
+
+// ============ ESTIMATOR ============
+const presets = {
+  typical: { weight: 100, lean: 55, wl: 15, leanLoss: 28, preserve: 60, exercise: 2, age: 45 },
+  elderly: { weight: 85, lean: 42, wl: 12, leanLoss: 35, preserve: 50, exercise: 1, age: 72 },
+  athlete: { weight: 95, lean: 65, wl: 10, leanLoss: 22, preserve: 65, exercise: 6, age: 35 },
+  sarcopenic: { weight: 75, lean: 38, wl: 10, leanLoss: 38, preserve: 55, exercise: 0, age: 78 },
+  optimal: { weight: 100, lean: 55, wl: 18, leanLoss: 28, preserve: 80, exercise: 4, age: 40 }
+};
+
+function applyPreset(name) {
+  const p = presets[name];
+  document.getElementById('slWeight').value = p.weight;
+  document.getElementById('slLean').value = p.lean;
+  document.getElementById('slWL').value = p.wl;
+  document.getElementById('slLeanLoss').value = p.leanLoss;
+  document.getElementById('slPreserve').value = p.preserve;
+  document.getElementById('slExercise').value = p.exercise;
+  document.getElementById('slAge').value = p.age;
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+  updateEstimator();
+}
+
+let estimatorChart;
+function initEstimatorChart() {
+  estimatorChart = new Chart(document.getElementById('chartEstimator'), {
+    type: 'bar',
+    data: {
+      labels: ['GLP-1 Alone', 'GLP-1 + MSTN Inhibitor'],
+      datasets: [
+        { label: 'Fat Lost (kg)', data: [0, 0], backgroundColor: colors.accent, borderRadius: 4 },
+        { label: 'Lean Lost (kg)', data: [0, 0], backgroundColor: colors.blue, borderRadius: 4 },
+        { label: 'Lean Preserved (kg)', data: [0, 0], backgroundColor: colors.green, borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { stacked: true, grid: { color: '#EEEBE5' }, title: { display: true, text: 'kg' } },
+        x: { stacked: true, grid: { display: false } }
+      },
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+}
+
+function updateEstimator() {
+  const w = +document.getElementById('slWeight').value;
+  const lean = +document.getElementById('slLean').value;
+  const wlPct = +document.getElementById('slWL').value;
+  const leanLossPct = +document.getElementById('slLeanLoss').value;
+  const preservePct = +document.getElementById('slPreserve').value;
+  const exercise = +document.getElementById('slExercise').value;
+  const age = +document.getElementById('slAge').value;
+
+  // Update labels
+  document.getElementById('valWeight').textContent = w + ' kg';
+  document.getElementById('valLean').textContent = lean + '%';
+  document.getElementById('valWL').textContent = wlPct + '%';
+  document.getElementById('valLeanLoss').textContent = leanLossPct + '%';
+  document.getElementById('valPreserve').textContent = preservePct + '%';
+  document.getElementById('valExercise').textContent = exercise + ' hrs';
+  document.getElementById('valAge').textContent = age + ' yrs';
+
+  // Calculations
+  const totalWL = w * (wlPct / 100);
+  const exerciseBonus = Math.min(exercise * 2, 15); // up to 15% additional preservation
+  const agePenalty = age > 60 ? (age - 60) * 0.5 : 0; // 0.5% more lean loss per year over 60
+
+  const leanLossAlone = totalWL * ((leanLossPct + agePenalty) / 100);
+  const effectivePreserve = Math.min(preservePct + exerciseBonus, 95);
+  const leanLossCombo = leanLossAlone * (1 - effectivePreserve / 100);
+  const musclePreserved = leanLossAlone - leanLossCombo;
+  const fatLostAlone = totalWL - leanLossAlone;
+  const fatLostCombo = totalWL - leanLossCombo;
+  const fatPctCombo = totalWL > 0 ? ((fatLostCombo / totalWL) * 100) : 0;
+
+  // Update results
+  document.getElementById('resLeanLossNoTx').textContent = leanLossAlone.toFixed(1);
+  document.getElementById('resLeanLossCombo').textContent = leanLossCombo.toFixed(1);
+  document.getElementById('resMusclePreserved').textContent = musclePreserved.toFixed(1);
+  document.getElementById('resFatPct').textContent = fatPctCombo.toFixed(0) + '%';
+
+  // Update chart
+  if (estimatorChart) {
+    estimatorChart.data.datasets[0].data = [fatLostAlone, fatLostCombo];
+    estimatorChart.data.datasets[1].data = [leanLossAlone, leanLossCombo];
+    estimatorChart.data.datasets[2].data = [0, musclePreserved];
+    estimatorChart.update();
+  }
+
+  // Assessment
+  const el = document.getElementById('estimatorAssessment');
+  let assessment = '';
+  if (leanLossAlone > 5) {
+    assessment += `<strong style="color:${colors.red}">⚠️ High risk:</strong> At ${leanLossAlone.toFixed(1)} kg lean mass loss on GLP-1 alone, this patient is at significant sarcopenia risk. `;
+  } else {
+    assessment += `At ${leanLossAlone.toFixed(1)} kg lean mass loss on GLP-1 alone, lean mass loss is moderate. `;
+  }
+  assessment += `Adding a myostatin inhibitor would preserve <strong>${musclePreserved.toFixed(1)} kg</strong> of lean mass, shifting weight loss composition to <strong>${fatPctCombo.toFixed(0)}% fat</strong>. `;
+  if (age > 65) {
+    assessment += `<span style="color:${colors.accent}">Age ${age} increases the clinical importance of muscle preservation — sarcopenia risk is elevated.</span> `;
+  }
+  if (exercise >= 4) {
+    assessment += `Good exercise compliance (+${exerciseBonus}% preservation bonus) further reduces lean mass loss. `;
+  }
+  el.innerHTML = assessment;
+}
+
+// ============ INVESTMENT CHARTS ============
+function initInvestmentCharts() {
+  new Chart(document.getElementById('chartTAM'), {
+    type: 'bar',
+    data: {
+      labels: ['2024', '2025', '2026', '2027', '2028', '2029', '2030'],
+      datasets: [
+        {
+          label: 'GLP-1 Market ($B)',
+          data: [28, 42, 55, 70, 85, 95, 105],
+          backgroundColor: 'rgba(180,74,47,0.2)',
+          borderColor: colors.accent,
+          borderWidth: 1.5,
+          borderRadius: 4,
+          order: 2
+        },
+        {
+          label: 'MSTN Companion TAM ($B)',
+          data: [0, 0, 0.1, 0.5, 2, 5, 12],
+          backgroundColor: colors.green,
+          borderRadius: 4,
+          order: 1
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { grid: { color: '#EEEBE5' }, title: { display: true, text: '$B Revenue' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('chartValuation'), {
+    type: 'bubble',
+    data: {
+      datasets: [
+        { label: 'LLY', data: [{ x: 780, y: 90, r: 18 }], backgroundColor: 'rgba(180,74,47,0.6)' },
+        { label: 'REGN', data: [{ x: 100, y: 40, r: 14 }], backgroundColor: 'rgba(106,76,147,0.6)' },
+        { label: 'RHHBY', data: [{ x: 220, y: 35, r: 15 }], backgroundColor: 'rgba(181,138,47,0.6)' },
+        { label: 'SRRK', data: [{ x: 0.7, y: 85, r: 10 }], backgroundColor: 'rgba(58,125,68,0.8)' },
+        { label: 'BHVN', data: [{ x: 8, y: 60, r: 11 }], backgroundColor: 'rgba(42,111,151,0.7)' }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: { type: 'logarithmic', title: { display: true, text: 'Market Cap ($B, log scale)' }, grid: { color: '#EEEBE5' } },
+        y: { title: { display: true, text: 'MSTN Revenue Exposure (% of pipeline)' }, min: 0, max: 100, grid: { color: '#EEEBE5' } }
+      },
+      plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': $' + ctx.raw.x + 'B mkt cap' } } }
+    }
+  });
+}
+
+// Initialize first tab
+initChartsForTab('overview');
+</script>
+
+</body>
+</html>
